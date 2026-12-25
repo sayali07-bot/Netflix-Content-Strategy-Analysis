@@ -1,0 +1,92 @@
+# Netflix Content Strategy Analysis
+
+![Dashboard](dashboard/powerbi_Dashboard.png)
+
+**[Live interactive dashboard](https://github.com/sayali07-botNetflix-Content-Strategy-Analysis.git/)** 
+
+## Problem Statement
+How has the Netflix catalog changed over time, and where does India fit in? This project cleans the public Netflix titles dataset, analyzes it with SQL and Python, and presents the results in a Power BI dashboard. It looks at movies versus TV shows, how many titles were added each year, which countries and genres dominate, how India's share changed, who the content is aimed at, and how movie length has changed.
+
+## Dataset
+[Netflix Movies and TV Shows](https://www.kaggle.com/datasets/shivamb/netflix-shows) from Kaggle: 8,807 titles and 12 columns (`type`, `title`, `director`, `cast`, `country`, `date_added`, `release_year`, `rating`, `duration`, `listed_in`, and others). Titles were added to Netflix between January 2008 and September 2021, so **2021 is a partial year**.
+
+## Tools Used
+- **Python** (Pandas, NumPy, Matplotlib, Seaborn): cleaning, feature engineering and charts
+- **MySQL**: analysis queries using CTEs and window functions (LAG, RANK, ROW_NUMBER)
+- **Power BI** (DAX): interactive dashboard with KPI cards, slicers and 6 charts
+
+## Process
+1. **Data cleaning (Python):** checked missing values and duplicates, fixed data types, converted `date_added` to a real date, and fixed shifted values (see the cleaning log below).
+2. **Feature engineering (Python):** created `year_added`, `release_decade`, `years_to_add` (how old a title is when it is added), `movie_minutes`, `tv_seasons`, `primary_country`, `is_india`, and an `audience` group (Kids, Older kids, Teens, Adults) from the TV rating.
+3. **Splitting multi-value columns (Python):** `country`, `listed_in` (genre) and `director` can hold several values in one cell, so I split them into separate tables (`title_countries`, `title_genres`, `title_directors`), linked to `titles` by `show_id`.
+4. **Analysis (MySQL):** wrote 10 queries on content growth, country mix, India's share, genre by country, movie length and audience mix.
+5. **Dashboard (Power BI):** built a data model with relationships, DAX measures, and a one-page dashboard.
+
+## Cleaning Log
+| Step | Issue found | Action taken | Rows affected |
+|---|---|---|---|
+| 1 | Duplicate rows     | Checked, none found | 0 |
+| 2 | Missing `director` | Labelled "Unknown"  | 2,634 |
+| 3 | Missing `cast`     | Labelled "Unknown"  | 825 |
+| 4 | Missing `country`  | Labelled "Unknown"  | 831 |
+| 5 | Missing `rating`   | Labelled "Unknown"  | 4 |
+| 6 | Missing`date_added`| Left empty on purpose (titles skipped in time charts) | 10 |
+| 7 | Movie length stored in the `rating` column (for example "74 min") | Moved to `duration` | 3 |
+| 8 | `date_added` stored as text with extra spaces | Trimmed spaces and converted to a date | All |
+| 9 | Several countries or genres in one cell | Split into separate tables | All |
+
+## Key Insights
+1. **Movies make up 69.6% of titles** (6,131) and TV shows 30.4% (2,676). The TV share of new titles rose from 25.0% in 2018 to 33.7% in 2021 (to September).
+2. **Netflix added the most titles in 2019** (2,016). Additions dipped 6.8% in 2020 (1,879).
+3. **The United States has the most titles** (3,690), and **India is second with 1,046** (11.9% of the catalog), ahead of the United Kingdom (806). The catalog covers 122 countries.
+4. **India's share of new titles peaked in 2018 at 21.2%** (349 titles), up from 3.0% in 2016, then settled near 11% in 2019 and 2020.
+5. **The top genres are International Movies** (2,752 titles), **Dramas** (2,427) and **Comedies** (1,674).
+6. **Adults are the largest audience group** (TV-MA, R, NC-17) at 45.5% of titles, followed by Teens at 30.1%.
+7. **Movies are getting shorter:** the average length is 116 minutes for 1980s releases and 94 minutes for 2020s releases.
+8. **Netflix adds mostly recent content:** 55.5% of the titles added in 2020 had been released in 2019 or 2020 (the same year or the year before).
+9. **Most TV shows are short:** 67% have only one season.
+
+## What the Data Suggests
+- India became one of Netflix's largest sources of titles after 2017, so regional content looks like a clear growth area in this catalog.
+- The growing TV share suggests a shift toward series over time.
+- Audience mix is weighted toward adult and teen ratings, with kids' content the smallest group.
+
+*These points describe the catalog, not viewing or revenue, so they show what Netflix has listed and not what people watched.*
+
+## Limitations
+- The data lists titles only. It has **no viewing hours, revenue or popularity numbers**, so it cannot say which content performs well.
+- It ends in **September 2021**, so 2021 is incomplete and newer trends are missing.
+- A title with several countries is counted **once for each country** in country charts, so country totals add up to more than the number of titles.
+- Missing values were labelled "Unknown" and not guessed, so country and director results leave out those titles.
+- `is_india` is true when India appears anywhere in a title's country list, including co-productions.
+
+## Repository Structure
+```text
+netflix-content-analysis/
+├── data/
+│   ├── raw/        netflix_titles.csv (original, untouched)
+│   └── cleaned/    titles.csv, title_countries.csv, title_genres.csv, title_directors.csv
+├── notebooks/      01_cleaning.ipynb
+├── images/         EDA charts
+├── sql/            netflix_queries.sql
+├── dashboard/      netflix_dashboard.pbix, dashboard_main.png
+├── docs/           index.html (web version)
+└── README.md
+```
+
+## How to Run
+1. Download `netflix_titles.csv` from Kaggle into `data/raw/`.
+2. Run `notebooks/01_cleaning.ipynb` from top to bottom to create the files in `data/cleaned/`.
+3. Load the cleaned CSVs into MySQL (or use `to_sql` from the notebook) and run `sql/netflix_queries.sql`.
+4. Open `dashboard/netflix_dashboard.pbix` in Power BI Desktop.
+
+## What I Learned
+- Cleaning real data: finding shifted columns, text dates and missing values, and deciding what to fill and what to leave empty.
+- Handling columns with several values per cell by splitting them into related tables.
+- Writing SQL with window functions and CTEs, and building a Power BI model with relationships and DAX measures.
+- Being clear about what a dataset can and cannot show.
+
+## Author
+Sayali Dabade 
+[LinkedIn](https://linkedin.com/in/sayali-dabade-138680231) 
+[GitHub](https://github.com/sayali07-bot/)

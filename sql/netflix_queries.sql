@@ -114,3 +114,8 @@ GROUP BY director
 ORDER BY titles DESC
 LIMIT 10;
 
+SELECT COUNT(*) AS total_titles,
+       SUM(date_added IS NULL) AS missing_date_added,
+       SUM(year_added IS NULL) AS missing_year_added,
+       COUNT(date_added) AS titles_with_date
+FROM titles;
